@@ -1,63 +1,6 @@
 import numpy as np
 
 
-import numpy as np
-
-class Dense:
-    def __init__(self, w: list = [[3.]]):
-        self.W = np.array(w)
-        self.dW = np.zeros_like(self.W)
-
-    def forward(self, X, training=False):
-        self.X = X
-        return X @ self.W
-
-    def backward(self, grad):
-        self.dW = self.X.T @ grad
-        return grad @ self.W.T
-
-    def parameters(self):
-        return [(self.W, self.dW)]
-
-
-class ReLU:
-    def forward(self, X, training=False):
-        self.X = X
-        return np.maximum(0, X)
-
-    def backward(self, grad):
-        return grad * (self.X > 0)
-
-    def parameters(self):
-        return []
-
-
-class MSE:
-    """Loss function"""
-    def forward(self, y_pred, y_true):
-        self.diff = y_pred - y_true
-        return np.mean(self.diff ** 2)
-
-    def backward(self):
-        return 2 * self.diff / self.diff.size
-
-
-dense = Dense()
-relu = ReLU()
-loss = MSE()
-
-X = np.array([[2.0]])
-y = np.array([[4.0]])
-
-z = dense.forward(X)
-y_pred = relu.forward(z)
-error = loss.forward(y_pred, y)
-
-print(z)
-print(y_pred)
-print(error)
-
-
 class Sequential:
     def __init__(self, layers: list):
         self.layers = list(layers)
