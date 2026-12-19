@@ -1,0 +1,55 @@
+import numpy as np
+
+
+class Sequential:
+    def __init__(self, layers: list):
+        self.layers = list(layers)
+        self.optimizer = None
+        self.loss = None
+
+    def forward(self, X, training: bool = False):
+        for layer in self.layers:
+            X = layer.forward(X, training)
+        return X
+
+    def backward(self, grad):
+        for layer in self.layers[::-1]:
+            grad = layer.backward(grad)
+        return grad        
+
+    def parameters(self):
+        para = []
+        for layer in self.layers:
+            para += layer.parameters()
+        return para
+    
+    def compile(self, optimizer, loss):
+        self.optimizer = optimizer
+        self.loss = loss
+
+    def fit(self, X, y, epochs: int = 1, batch_size: int = 1):
+        for epoch in range(epochs):
+            for i in range(0, len(X), batch_size):
+                X_batch, y_batch = X[i:i + batch_size], y[i:i + batch_size]
+                y_pred = self.forward(X_batch, training = True)
+                loss = self.loss.forward(y_pred, y_batch)
+                gradient = self.loss.backward()
+                self.backward(gradient)
+                parameters = self.parameters()
+                self.optimizer.step(parameters)
+
+    def predict(self, X):
+        return self.forward(X, training = False)
+
+    def evaluate(self, X_test, y_test):
+        y_pred = self.predict(X_test)
+        loss = self.loss.forward(y_pred, y_test)
+
+        if y_test.shape[1] == 1:
+            labels = (y_pred >= 0.5).reshape(-1)
+            y_true = y_test.reshape(-1)
+        else:
+            labels = np.argmax(y_pred, axis = 1)
+            y_true = np.argmax(y_test, axis = 1)
+        accuracy = np.mean(labels == y_test)
+        return loss, accuracy
