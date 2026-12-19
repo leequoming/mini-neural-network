@@ -1,5 +1,6 @@
 import numpy as np
 from abc import ABC, abstractmethod
+from .errors import ShapeMismatchError
 
 
 class Optimizer(ABC):
