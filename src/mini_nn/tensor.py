@@ -73,7 +73,7 @@ class Tensor:
         
         self._data: FloatArray = arr
         self._grad: FloatArray = np.zeros_like(arr, dtype=self.DEFAULT_DTYPE)
-        self._require_grad: bool = bool(requires_grad)
+        self._requires_grad: bool = bool(requires_grad)
         self._prev: tuple[Tensor, ...] = _children
         self._op: str = _op
         self._backward: Callable[[], None] = lambda: None
@@ -141,7 +141,181 @@ class Tensor:
             raise ValueError(f"only take item() for Tensor with 1 element, take shape {self.shape}.")
         return float(self._data.reshape(()))
 
+    @staticmethod
+    def _ensure_tensor(value: Tensor | ArrayLike) -> Tensor:
+        return value if isinstance(value, Tensor) else Tensor(value, requires_grad=False)
 
+    def __add__(self, other: Tensor | ArrayLike) -> Tensor:
+        rhs = self._ensure_tensor(other)
+        track = Tensor._grad_enabled and (self._requires_grad or rhs._requires_grad)
+        out = Tensor(
+            self._data + rhs._data,
+            requires_grad=track,
+            _children=(self, rhs) if track else (),
+            _op="+" if track else "",
+        )
+
+        if track:
+            def _backward() -> None:
+                if self._requires_grad:
+                    self._grad += _unbroadcast(out._grad, self._data.shape)
+                if rhs._requires_grad:
+                    self._grad += _unbroadcast(out._grad, rhs._data.shape)
+            out._backward = _backward
+        return out
+
+    def __radd__(self, other: ArrayLike) -> Tensor:
+        return self + other
+
+    def __neg__(self) -> Tensor:
+        track = Tensor._grad_enabled and self._requires_grad
+        out = Tensor(
+            -self._data,
+            requires_grad=track,
+            _children=(self,) if track else (),
+            _op="neg" if track else "",
+        )
+
+        if track:
+            def _backward() -> None:
+                if self._requires_grad:
+                    self._grad -= out._grad
+
+            out._backward = _backward
+        return out
+
+    def __sub__(self, other: Tensor | ArrayLike) -> Tensor:
+        return self + (-self._ensure_tensor(other))
+
+    def __rsub(self, other: ArrayLike) -> Tensor:
+        return self._ensure_tensor(other) + (-self)
+
+    def __mul__(self, other: Tensor | ArrayLike) -> Tensor:
+        rhs = self._ensure_tensor(other)
+        track = Tensor._grad_enabled and (self._requires_grad or rhs._requires_grad)
+        out = Tensor(
+            self._data * rhs._data,
+            requires_grad=track,
+            _children=(self, rhs) if track else (),
+            _op="*" if track else "",
+        )
+
+        if track:
+            def _backward() -> None:
+                if self._requires_grad:
+                    self._grad += _unbroadcast(out._grad * rhs._data, self._data.shape)
+                if rhs._requires_grad:
+                    rhs._grad += _unbroadcast(out._grad * self._data, rhs._data.shape)
+
+            out._backward = _backward
+        return out
+
+    def __rmul__(self, other: ArrayLike) -> Tensor:
+        return self * other
+
+    def __pow__(self, exponent: float) -> Tensor:
+        track = Tensor._grad_enabled and self._requires_grad
+        out = Tensor(
+            np.power(self._data, exponent),
+            requires_grad=track,
+            _children=(self,) if track else (),
+            _op=f"**{exponent}" if track else "",
+        )
+
+        if track:
+            def _backward() -> None:
+                if self._requires_grad:
+                    local_grad = exponent * np.power(self._data, exponent - 1)
+                    self._grad += out._grad * local_grad
+
+            out._backward = _backward
+        return out
+
+    def __matmul__(self, other: Tensor | ArrayLike) -> Tensor:
+        rhs = self._ensure_tensor(other)
+        if self._data.ndim == 0 or rhs._data.ndim == 0:
+            raise ShapeMismatchError("Phép nhân ma trận (@) không hỗ trợ Tensor 0 chiều.")
+        try:
+            result_data = np.asarray(self._data @ rhs._data, dtype=self.DEFAULT_DTYPE)
+        except ValueError as exc:
+            raise ShapeMismatchError(
+                f"Không thể nhân ma trận với shape {self.shape} và {rhs.shape}."
+            ) from exc
+
+        track = Tensor._grad_enabled and (self._requires_grad or rhs._requires_grad)
+        out = Tensor(
+            result_data,
+            requires_grad=track,
+            _children=(self, rhs) if track else (),
+            _op="@" if track else "",
+        )
+
+        if track:
+            def _backward() -> None:
+                a = self._data
+                b = rhs._data
+                g = out._grad
+
+                if a.ndim == 1 and b.ndim == 1:
+                    grad_a = g * b
+                    grad_b = g * a
+                elif a.ndim >= 2 and b.ndim == 1:
+                    grad_a = np.einsum("...i,j->...ij", g, b)
+                    grad_b = np.einsum("...ij,...i->j", a, g)
+                elif a.ndim == 1 and b.ndim >= 2:
+                    grad_a = np.einsum("...ij,...j->i", b, g)
+                    grad_b = np.einsum("i,...j->...ij", a, g)
+                else:
+                    grad_a = g @ np.swapaxes(b, -1, -2)
+                    grad_b = np.swapaxes(a, -1, -2) @ g
+
+                if self._requires_grad:
+                    self._grad += _unbroadcast(np.asarray(grad_a, dtype=np.float64), a.shape)
+                if rhs._requires_grad:
+                    rhs._grad += _unbroadcast(np.asarray(grad_b, dtype=np.float64), b.shape)
+
+            out._backward = _backward
+        return out
+
+    def __rmatmul__(self, other: ArrayLike) -> Tensor:
+        return self._ensure_tensor(other) @ self
+
+    def sum(self, axis: int | tuple[int, ...] | None = None, keepdims: bool = False) -> Tensor:
+        """Tính tổng các phần tử và giữ liên kết đồ thị gradient."""
+        track = Tensor._grad_enabled and self._requires_grad
+        if keepdims:
+            out_data = np.asarray(
+                self._data.sum(axis=axis, keepdims=True),
+                dtype=self.DEFAULT_DTYPE,
+            )
+        elif axis is None:
+            out_data = np.asarray(self._data.sum(), dtype=self.DEFAULT_DTYPE)
+        else:
+            out_data = np.asarray(self._data.sum(axis=axis), dtype=self.DEFAULT_DTYPE)
+
+        out = Tensor(
+            out_data,
+            requires_grad=track,
+            _children=(self,) if track else (),
+            _op="sum" if track else "",
+        )
+
+        if track:
+            def _backward() -> None:
+                if not self._requires_grad:
+                    return
+                grad = out._grad
+                if axis is not None and not keepdims:
+                    axes = (axis,) if isinstance(axis, int) else axis
+                    normalized = sorted(ax % self._data.ndim for ax in axes)
+                    for ax in normalized:
+                        grad = np.expand_dims(grad, axis=ax)
+                self._grad += np.broadcast_to(grad, self._data.shape)
+
+            out._backward = _backward
+        return out
+
+    
 
 
 
