@@ -29,7 +29,7 @@ class Sequential:
         self.optimizer = optimizer
         self.loss = loss
 
-    def fit(self, X, y, epochs: int = 1, batch_size: int = 1):
+    def fit(self, X, y, epochs: int = 1, batch_size: int = 1, validation_data = None):
         history = History()
         for epoch in range(1, epochs + 1):
             for i in range(0, len(X), batch_size):
@@ -40,7 +40,10 @@ class Sequential:
                 self.backward(gradient)
                 parameters = self.parameters()
                 self.optimizer.step(parameters)
-            history.append(EpochResult(epoch, * self.evaluate(X, y)))
+            if validation_data:
+                history.append(EpochResult(epoch, * self.evaluate(X, y), *self.evaluate(*validation_data)))
+            else:
+                history.append(EpochResult(epoch, * self.evaluate(X, y)))
         return history
 
     def predict(self, X):
