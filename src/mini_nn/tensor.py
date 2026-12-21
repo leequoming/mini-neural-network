@@ -1,4 +1,4 @@
-# Quang Minh    
+# Quang Minh
 """simple Autograd Tensor using numpy"""
 
 from __future__ import annotations
@@ -22,10 +22,6 @@ def _unbroadcast(grad: FloatArray, target_shape: tuple[int, ...]) -> FloatArray:
     result: FloatArray = grad
     while result.ndim > len(target_shape):
         result = np.asarray(result.sum(axis=0), dtype=np.float64)
-
-    for axis, dim in enumerate(target_shape):
-        if dim == 1 and result.shape[axis] != 1:
-            result = np.asarray(result.sum(axis=axis, keepdims=True), dtype=np.float64)
 
     for axis, dim in enumerate(target_shape):
         if dim == 1 and result.shape[axis] != 1:
@@ -57,7 +53,8 @@ class Tensor:
     _grad_enabled: ClassVar[bool] = True
     _created_count: ClassVar[int] = 0
 
-    __hash__ = None 
+    __hash__: ClassVar[None] = None  # type: ignore[assignment]
+    __array_ufunc__: ClassVar[None] = None
 
     def __init__(
         self,
@@ -69,7 +66,7 @@ class Tensor:
     ) -> None:
         arr = np.array(data, dtype=self.DEFAULT_DTYPE, copy=True)
         if not np.all(np.isfinite(arr)):
-            raise ValueError("Tensor shouldn't have NaN hoac Inf.")
+            raise ValueError("Tensor shouldn't have NaN or Inf.")
         
         self._data: FloatArray = arr
         self._grad: FloatArray = np.zeros_like(arr, dtype=self.DEFAULT_DTYPE)
@@ -147,9 +144,15 @@ class Tensor:
 
     def __add__(self, other: Tensor | ArrayLike) -> Tensor:
         rhs = self._ensure_tensor(other)
+        try:
+            result_data = self._data + rhs._data
+        except ValueError as exc:
+            raise ShapeMismatchError(
+                f"can't add with shape {self.shape} and {rhs.shape}."
+            ) from exc
         track = Tensor._grad_enabled and (self._requires_grad or rhs._requires_grad)
         out = Tensor(
-            self._data + rhs._data,
+            result_data,
             requires_grad=track,
             _children=(self, rhs) if track else (),
             _op="+" if track else "",
@@ -160,7 +163,7 @@ class Tensor:
                 if self._requires_grad:
                     self._grad += _unbroadcast(out._grad, self._data.shape)
                 if rhs._requires_grad:
-                    self._grad += _unbroadcast(out._grad, rhs._data.shape)
+                    rhs._grad += _unbroadcast(out._grad, rhs._data.shape)
             out._backward = _backward
         return out
 
@@ -187,14 +190,20 @@ class Tensor:
     def __sub__(self, other: Tensor | ArrayLike) -> Tensor:
         return self + (-self._ensure_tensor(other))
 
-    def __rsub(self, other: ArrayLike) -> Tensor:
+    def __rsub__(self, other: ArrayLike) -> Tensor:
         return self._ensure_tensor(other) + (-self)
 
     def __mul__(self, other: Tensor | ArrayLike) -> Tensor:
         rhs = self._ensure_tensor(other)
+        try:
+            result_data = self._data * rhs._data
+        except ValueError as exc:
+            raise ShapeMismatchError(
+                f"can't multiply with shape {self.shape} and {rhs.shape}."
+            ) from exc
         track = Tensor._grad_enabled and (self._requires_grad or rhs._requires_grad)
         out = Tensor(
-            self._data * rhs._data,
+            result_data,
             requires_grad=track,
             _children=(self, rhs) if track else (),
             _op="*" if track else "",
@@ -225,6 +234,8 @@ class Tensor:
         if track:
             def _backward() -> None:
                 if self._requires_grad:
+                    if exponent == 0:
+                        return
                     local_grad = exponent * np.power(self._data, exponent - 1)
                     self._grad += out._grad * local_grad
 
@@ -261,9 +272,9 @@ class Tensor:
                     grad_b = g * a
                 elif a.ndim >= 2 and b.ndim == 1:
                     grad_a = np.einsum("...i,j->...ij", g, b)
-                    grad_b = np.einsum("...ij,...i->j", a, g)
+                    grad_b = np.einsum("...ij,...i->...j", a, g)
                 elif a.ndim == 1 and b.ndim >= 2:
-                    grad_a = np.einsum("...ij,...j->i", b, g)
+                    grad_a = np.einsum("...ij,...j->...i", b, g)
                     grad_b = np.einsum("i,...j->...ij", a, g)
                 else:
                     grad_a = g @ np.swapaxes(b, -1, -2)
@@ -323,17 +334,17 @@ class Tensor:
         """activation function ReLU on Tensor"""
         track = Tensor._grad_enabled and self._requires_grad
         out = Tensor(
-            np.maximum(0.0, self._data)
-            requires_grad = track,
-            _children = (self,) if track else (),
-            _op = "relu" if track else ""
+            np.maximum(0.0, self._data),
+            requires_grad=track,
+            _children=(self,) if track else (),
+            _op="relu" if track else "",
         )
 
         if track:
             def _backward() -> None:
                 if self._requires_grad:
                     self._grad += out._grad * (self._data > 0.0)
-            
+
             out._backward = _backward
         return out
 
@@ -342,15 +353,17 @@ class Tensor:
         """calc gradient for all ancestor node w topo sort"""
         if not self._requires_grad:
             raise RuntimeError("Cant call backward() on Tensor with requires_grad = False")
-        
+
         if grad is None:
             if self._data.size != 1:
                 raise ShapeMismatchError(
-                    f"Need explicit grad param when Tensor not undirected (shape = {self.shape})"
+                    f"Need explicit grad param when Tensor not scalar (shape = {self.shape})"
                 )
             init_grad = np.ones_like(self._data, dtype=self.DEFAULT_DTYPE)
         else:
             init_grad = np.array(grad, dtype=self.DEFAULT_DTYPE, copy=True)
+            if not np.all(np.isfinite(init_grad)):
+                raise ValueError("grad shouldn't have NaN or Inf.")
             if init_grad.shape != self._data.shape:
                 raise ShapeMismatchError(
                     f"Shape of grad {init_grad.shape} don't fit with Tensor {self.shape}"
@@ -369,10 +382,14 @@ class Tensor:
 
         build_topo(self)
 
+        for node in topo:
+            if node._prev:
+                node._grad.fill(0.0)
+
         self._grad += init_grad
         for node in reversed(topo):
             node._backward()
-        
+
     def __repr__(self) -> str:
         return (
             f"Tensor(shape={self.shape}, requires_grad={self._requires_grad}, "
@@ -381,63 +398,4 @@ class Tensor:
 
     def __str__(self) -> str:
         return f"Tensor({self._data}, requires_grad={self._requires_grad})"
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
