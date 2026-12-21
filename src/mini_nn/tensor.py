@@ -69,7 +69,7 @@ class Tensor:
     ) -> None:
         arr = np.array(data, dtype=self.DEFAULT_DTYPE, copy=True)
         if not np.all(np.isfinite(arr)):
-            raise ValueError("Du lieu Tensor khong duoc chua NaN hoac Inf.")
+            raise ValueError("Tensor shouldn't have NaN hoac Inf.")
         
         self._data: FloatArray = arr
         self._grad: FloatArray = np.zeros_like(arr, dtype=self.DEFAULT_DTYPE)
@@ -234,12 +234,12 @@ class Tensor:
     def __matmul__(self, other: Tensor | ArrayLike) -> Tensor:
         rhs = self._ensure_tensor(other)
         if self._data.ndim == 0 or rhs._data.ndim == 0:
-            raise ShapeMismatchError("Phép nhân ma trận (@) không hỗ trợ Tensor 0 chiều.")
+            raise ShapeMismatchError("matrix mul (@) doesn't support 0 dim Tensor.")
         try:
             result_data = np.asarray(self._data @ rhs._data, dtype=self.DEFAULT_DTYPE)
         except ValueError as exc:
             raise ShapeMismatchError(
-                f"Không thể nhân ma trận với shape {self.shape} và {rhs.shape}."
+                f"can't matrix mul with shape {self.shape} and {rhs.shape}."
             ) from exc
 
         track = Tensor._grad_enabled and (self._requires_grad or rhs._requires_grad)
@@ -281,7 +281,7 @@ class Tensor:
         return self._ensure_tensor(other) @ self
 
     def sum(self, axis: int | tuple[int, ...] | None = None, keepdims: bool = False) -> Tensor:
-        """Tính tổng các phần tử và giữ liên kết đồ thị gradient."""
+        """Calc sum and keep gradient graph connected"""
         track = Tensor._grad_enabled and self._requires_grad
         if keepdims:
             out_data = np.asarray(
@@ -315,7 +315,72 @@ class Tensor:
             out._backward = _backward
         return out
 
-    
+
+    def mean(self) -> Tensor:
+        return self.sum() * (1.0 / self._data.size)
+
+    def relu(self) -> Tensor:
+        """activation function ReLU on Tensor"""
+        track = Tensor._grad_enabled and self._requires_grad
+        out = Tensor(
+            np.maximum(0.0, self._data)
+            requires_grad = track,
+            _children = (self,) if track else (),
+            _op = "relu" if track else ""
+        )
+
+        if track:
+            def _backward() -> None:
+                if self._requires_grad:
+                    self._grad += out._grad * (self._data > 0.0)
+            
+            out._backward = _backward
+        return out
+
+    # backward propagation (reverse mode autograd)
+    def backward(self, grad: ArrayLike | None = None) -> None:
+        """calc gradient for all ancestor node w topo sort"""
+        if not self._requires_grad:
+            raise RuntimeError("Cant call backward() on Tensor with requires_grad = False")
+        
+        if grad is None:
+            if self._data.size != 1:
+                raise ShapeMismatchError(
+                    f"Need explicit grad param when Tensor not undirected (shape = {self.shape})"
+                )
+            init_grad = np.ones_like(self._data, dtype=self.DEFAULT_DTYPE)
+        else:
+            init_grad = np.array(grad, dtype=self.DEFAULT_DTYPE, copy=True)
+            if init_grad.shape != self._data.shape:
+                raise ShapeMismatchError(
+                    f"Shape of grad {init_grad.shape} don't fit with Tensor {self.shape}"
+                )
+
+        topo: list[Tensor] = []
+        visited: set[int] = set()
+
+        def build_topo(node: Tensor) -> None:
+            node_id = id(node)
+            if node_id not in visited:
+                visited.add(node_id)
+                for child in node._prev:
+                    build_topo(child)
+                topo.append(node)
+
+        build_topo(self)
+
+        self._grad += init_grad
+        for node in reversed(topo):
+            node._backward()
+        
+    def __repr__(self) -> str:
+        return (
+            f"Tensor(shape={self.shape}, requires_grad={self._requires_grad}, "
+            f"op={self._op!r})"
+        )
+
+    def __str__(self) -> str:
+        return f"Tensor({self._data}, requires_grad={self._requires_grad})"
 
 
 
