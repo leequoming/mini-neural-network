@@ -88,3 +88,32 @@ def test_matmul_and_broadcasting_against_finite_diff(
     assert np.allclose(w.grad, _numerical_gradient(loss_of_w, w.data), atol=1e-5)
     assert np.allclose(b.grad, _numerical_gradient(loss_of_b, b.data), atol=1e-5)
     assert b.grad.shape == (1, 2)
+
+def test_no_grad_context_manager() -> None:
+    x = Tensor([1.0, 2.0], requires_grad=True)
+    assert Tensor.is_grad_enabled() is True
+
+    with NoGrad():
+        assert Tensor.is_grad_enabled() is False
+        y = x * 3.0 + 1.0
+        assert y.requires_grad is False
+        assert y.op == ""
+
+    assert Tensor.is_grad_enabled() is True
+
+    with pytest.raises(RuntimeError), NoGrad():
+        raise RuntimeError("Emulation error")
+    assert Tensor.is_grad_enabled() is True
+
+def test_invalid_inputs_and_shape_error() -> None:
+    """check exception with NaN/Inf or shape mismatch"""
+    with pytest.raises(ValueError, match="NaN"):
+        Tensor([1.0, np.nan])
+
+    a = Tensor(np.ones((2,3)), requires_grad=True)
+    b = Tensor(np.ones((4,2)), requires_grad=True)
+    with pytest.raises(ShapeMismatchError):
+        _ = a @ b
+
+    with pytest.raises(ShapeMismatchError):
+        a.backward()
