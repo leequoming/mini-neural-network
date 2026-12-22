@@ -1,5 +1,6 @@
 import numpy as np
 from .errors import ShapeMismatchError
+from .history import History, EpochResult
 
 
 class Sequential:
@@ -28,8 +29,9 @@ class Sequential:
         self.optimizer = optimizer
         self.loss = loss
 
-    def fit(self, X, y, epochs: int = 1, batch_size: int = 1):
-        for epoch in range(epochs):
+    def fit(self, X, y, epochs: int = 1, batch_size: int = 1, validation_data = None):
+        history = History()
+        for epoch in range(1, epochs + 1):
             for i in range(0, len(X), batch_size):
                 X_batch, y_batch = X[i:i + batch_size], y[i:i + batch_size]
                 y_pred = self.forward(X_batch, training = True)
@@ -38,6 +40,11 @@ class Sequential:
                 self.backward(gradient)
                 parameters = self.parameters()
                 self.optimizer.step(parameters)
+            if validation_data:
+                history.append(EpochResult(epoch, * self.evaluate(X, y), *self.evaluate(*validation_data)))
+            else:
+                history.append(EpochResult(epoch, * self.evaluate(X, y)))
+        return history
 
     def predict(self, X):
         return self.forward(X, training = False)
