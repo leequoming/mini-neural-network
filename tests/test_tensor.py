@@ -1,4 +1,4 @@
-# Minh 
+# Minh
 from __future__ import annotations
 
 from collections.abc import Callable
@@ -9,6 +9,7 @@ from numpy.typing import NDArray
 
 from mini_nn.errors import ShapeMismatchError
 from mini_nn.tensor import NoGrad, Tensor
+
 
 def _numerical_gradient(
     fn: Callable[[NDArray[np.float64]], float],
@@ -23,7 +24,7 @@ def _numerical_gradient(
         x_plus = x.copy()
         x_minus = x.copy()
         x_plus[idx] += eps
-        x_minus[idx] += eps
+        x_minus[idx] -= eps
         grad[idx] = (fn(x_plus) - fn(x_minus)) / (2.0 * eps)
         it.iternext()
     return grad
@@ -41,7 +42,6 @@ def sample_matrices() -> tuple[Tensor, Tensor, Tensor]:
     ("a_val", "b_val"),
     [(2.0, 3.0), (-4.5, 1.5), (0.0, 5.0)],
 )
-
 def test_scalar_add_mul_sub(a_val: float, b_val: float) -> None:
     """check basic derivative for + * - undirected """
     a = Tensor(a_val, requires_grad=True)
