@@ -29,11 +29,22 @@ class Sequential:
         self.optimizer = optimizer
         self.loss = loss
 
-    def fit(self, X, y, epochs: int = 1, batch_size: int = 1, validation_data = None):
+    def _shuffle_data(self, X: np.ndarray, y: np.ndarray, rng: np.random.Generator) -> tuple[np.ndarray, np.ndarray]:
+        indices = rng.permutation(len(X))
+        Xnew = X[indices]
+        ynew = y[indices]
+        return Xnew, ynew
+        
+    def fit(self, X, y, epochs: int = 1, batch_size: int = 1, validation_data = None, seed: int | None = None, shuffle = False):
+        rng = np.random.default_rng(seed)
         history = History()
         for epoch in range(1, epochs + 1):
+            if shuffle:
+                X_train, y_train = self._shuffle_data(X, y, rng)
+            else:
+                X_train, y_train = X, y
             for i in range(0, len(X), batch_size):
-                X_batch, y_batch = X[i:i + batch_size], y[i:i + batch_size]
+                X_batch, y_batch = X_train[i:i + batch_size], y_train[i:i + batch_size]
                 y_pred = self.forward(X_batch, training = True)
                 loss = self.loss.forward(y_pred, y_batch)
                 gradient = self.loss.backward()
