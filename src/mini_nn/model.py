@@ -37,6 +37,7 @@ class Sequential:
         
     def fit(self, X, y, epochs: int = 1, batch_size: int = 1, validation_data = None, seed: int | None = None, shuffle = False):
         self._validate_data(X, y)
+        self._check_compiled()
         self._validate_fit_params(epochs, batch_size)
         rng = np.random.default_rng(seed)
         history = History()
