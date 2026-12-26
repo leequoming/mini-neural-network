@@ -1,8 +1,9 @@
-from mini_nn.history import History, EpochResult
 import pytest
 
+from mini_nn.history import History, EpochResult
 
-def test_history_append_and_access():
+
+def test_history_append_and_access() -> None:
     history = History()
     record1 = EpochResult(1, 0.90, 0.45, 0.95, 0.40)
     history.append(record1)
@@ -32,13 +33,14 @@ def test_history_append_and_access():
         history[-6]
 
 
-def test_history_clear():
+def test_history_clear() -> None:
     history = History()
     record1 = EpochResult(1, 0.90, 0.45, 0.95, 0.40)
     history.append(record1)
     assert len(history) == 1
     history.clear()
     assert len(history) == 0
+
 
 def test_history_iter() -> None:
     history = History()
@@ -51,6 +53,7 @@ def test_history_iter() -> None:
     expected = [record1, record2, record3]
     actual = list(history)
     assert actual == expected
+
 
 def test_history_contains() -> None:
     history = History()
@@ -65,13 +68,14 @@ def test_history_contains() -> None:
     assert record1 not in history
     assert record2 not in history
 
+
 def test_history_repr() -> None:
-    herstory = History()  
-    assert repr(herstory) == f"History({herstory.records})"
+    history = History()
+    assert repr(history) == f"History({history.records})"
     record1 = EpochResult(1, 0.90, 0.45, 0.95, 0.40)
     record2 = EpochResult(2, 0.70, 0.60, 0.78, 0.55)
     record3 = EpochResult(3, 0.50, 0.75, 0.60, 0.70)
-    herstory.append(record1)
-    herstory.append(record2)
-    herstory.append(record3)
-    assert repr(herstory) == f"History({[record1, record2, record3]})"
+    history.append(record1)
+    history.append(record2)
+    history.append(record3)
+    assert repr(history) == f"History({[record1, record2, record3]})"
