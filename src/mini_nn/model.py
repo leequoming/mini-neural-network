@@ -100,16 +100,13 @@ class Sequential:
                 parameters = self.parameters()
                 self.optimizer.step(parameters)
 
-            if validation_data is not None:
+            if validation_data:
                 history.append(EpochResult(
                     epoch,
                     *self.evaluate(X, y),
                     *self.evaluate(*validation_data)))
             else:
-                history.append(EpochResult(
-                    epoch,
-                    *self.evaluate(X, y)
-                ))
+                history.append(EpochResult(epoch, *self.evaluate(X, y)))
 
         return history
 
@@ -121,7 +118,6 @@ class Sequential:
         """Return loss and classification accuracy without updating weights."""
         self._validate_data(X_test, y_test)
         self._check_compiled()
-
         assert self.loss is not None
 
         y_pred = self.predict(X_test)
@@ -160,25 +156,17 @@ class Sequential:
             raise ShapeMismatchError("X and y must not be empty")
 
         if len(X) != len(y):
-            raise ShapeMismatchError(
-                "X and y must have the same number of samples"
-            )
+            raise ShapeMismatchError("X and y must have the same number of samples")
 
     def _check_compiled(self) -> None:
         """Ensure the optimizer and loss function have been configured."""
         if self.optimizer is None or self.loss is None:
-            raise RuntimeError(
-                "Model must be compiled before training or evaluation"
-            )
+            raise RuntimeError("Model must be compiled before training or evaluation")
 
     def _validate_fit_params(self, epochs: int, batch_size: int) -> None:
         """Ensure epochs and batch_size are positive integers."""
-        if (isinstance(epochs, bool)
-            or isinstance(batch_size, bool)
-            or not isinstance(epochs, int)
-            or not isinstance(batch_size, int)):
+        if not isinstance(epochs, int) or not isinstance(batch_size, int):
             raise TypeError("epochs and batch_size must be integers")
-
         if epochs <= 0 or batch_size <= 0:
             raise ValueError("epochs and batch_size must be positive")
 
