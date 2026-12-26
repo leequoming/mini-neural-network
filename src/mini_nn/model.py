@@ -3,12 +3,13 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 import numpy as np
+from numpy.typing import NDArray
 
-from .protocols import Array, LayerProtocol, Parameter
 from .errors import ShapeMismatchError
-from .history import History, EpochResult
-from .optimizer import Optimizer
+from .history import EpochResult, History
 from .losses import Loss
+from .optimizer import Optimizer
+from .protocols import Array, LayerProtocol, Parameter
 
 
 class Sequential:
@@ -46,9 +47,11 @@ class Sequential:
         self.optimizer = optimizer
         self.loss = loss
 
-    def _shuffle_data(self,
-        X: Array, y: Array,
-        rng: np.random.Generator
+    def _shuffle_data(
+        self,
+        X: Array,
+        y: Array,
+        rng: np.random.Generator,
     ) -> tuple[Array, Array]:
         """Shuffle samples and labels using the same permutation."""
         indices = rng.permutation(len(X))
@@ -57,12 +60,15 @@ class Sequential:
 
         return Xnew, ynew
 
-    def fit(self,
-        X: Array, y: Array,
-        epochs: int = 1, batch_size: int = 1,
+    def fit(
+        self,
+        X: Array,
+        y: Array,
+        epochs: int = 1,
+        batch_size: int = 1,
         validation_data: tuple[Array, Array] | None = None,
         seed: int | None = None,
-        shuffle: bool = False
+        shuffle: bool = False,
     ) -> History:
         """Train the model using mini-batches and return epoch history."""
         self._validate_data(X, y)
@@ -101,11 +107,12 @@ class Sequential:
                 parameters = self.parameters()
                 self.optimizer.step(parameters)
 
-            if validation_data:
+            if validation_data is not None:
                 history.append(EpochResult(
                     epoch,
                     *self.evaluate(X, y),
-                    *self.evaluate(*validation_data)))
+                    *self.evaluate(*validation_data),
+                ))
             else:
                 history.append(EpochResult(epoch, *self.evaluate(X, y)))
 
@@ -131,6 +138,8 @@ class Sequential:
 
         loss = self.loss.forward(y_pred, y_test)
 
+        labels: NDArray[np.bool_] | NDArray[np.intp]
+        y_true: Array | NDArray[np.intp]
         if y_pred.shape[1] == 1:
             labels = (y_pred >= 0.5).reshape(-1)
             y_true = y_test.reshape(-1)
@@ -166,7 +175,12 @@ class Sequential:
 
     def _validate_fit_params(self, epochs: int, batch_size: int) -> None:
         """Ensure epochs and batch_size are positive integers."""
-        if not isinstance(epochs, int) or not isinstance(batch_size, int):
+        if (
+            isinstance(epochs, bool)
+            or isinstance(batch_size, bool)
+            or not isinstance(epochs, int)
+            or not isinstance(batch_size, int)
+        ):
             raise TypeError("epochs and batch_size must be integers")
         if epochs <= 0 or batch_size <= 0:
             raise ValueError("epochs and batch_size must be positive")

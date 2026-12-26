@@ -14,12 +14,11 @@ class Optimizer(ABC):
     @abstractmethod
     def step(self, paras: list[Parameter]) -> None:
         """Update trainable parameters using their gradients."""
-        pass
 
     def __repr__(self) -> str:
         """Return a string representation of the optimizer."""
         return f"{self.__class__.__name__}(lr={self.lr})"
-    
+
 
 class SGD(Optimizer):
     """Stochastic gradient descent optimizer."""
@@ -32,10 +31,12 @@ class SGD(Optimizer):
 
 class Adam(Optimizer):
     """Adaptive moment estimation optimizer."""
-    def __init__(self,
-                lr: float = 0.001,
-                beta1: float = 0.9, beta2: float = 0.99,
-                eps: float = 1e-8
+    def __init__(
+        self,
+        lr: float = 0.001,
+        beta1: float = 0.9,
+        beta2: float = 0.99,
+        eps: float = 1e-8,
     ) -> None:
         """Initialize Adam hyperparameters and moment buffers."""
         super().__init__(lr)
