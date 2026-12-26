@@ -1,11 +1,12 @@
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 import numpy as np
 
-from .protocols import Array, Parameter
+from .protocols import Array, LayerProtocol, Parameter
 from .errors import ShapeMismatchError
 from .history import History, EpochResult
-from .layers import Layer
 from .optimizer import Optimizer
 from .losses import Loss
 
@@ -13,9 +14,9 @@ from .losses import Loss
 class Sequential:
     """Sequential model that connects layers in a fixed order."""
 
-    def __init__(self, layers: list[Layer]) -> None:
-        """Initialize the model with a list of layers."""
-        self.layers: list[Layer] = list(layers)
+    def __init__(self, layers: Sequence[LayerProtocol]) -> None:
+        """Initialize the model with a sequence of layers."""
+        self.layers: list[LayerProtocol] = list(layers)
         self.optimizer: Optimizer | None = None
         self.loss: Loss | None = None
 
