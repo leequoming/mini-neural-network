@@ -18,7 +18,7 @@ Framework mạng nơ-ron thu nhỏ được xây dựng bằng Python và NumPy,
 
 ## Yêu cầu môi trường
 
-- Python 3.12 trở lên.
+- Python 3.12 (thống nhất trong nhóm).
 - Git.
 - uv.
 
