@@ -1,5 +1,5 @@
-from typing import Any
 from numpy.typing import NDArray
+import numpy as np 
 
-Array = NDArray[Any]
+Array = NDArray[np.float64]
 Parameter = tuple[Array, Array]
