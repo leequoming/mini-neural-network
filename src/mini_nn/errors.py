@@ -1,16 +1,20 @@
 # Ngoc Khoa
-"""Exception tree for whole project"""
+"""Exception hierarchy for the mini_nn package."""
+
 from __future__ import annotations
 
+
 class NeuralNetError(Exception):
-    """Original exceptions for whole lib"""
+    """Base exception for all mini_nn errors."""
 
 
 class ShapeMismatchError(NeuralNetError):
-    """Shape of array/tensor or mismatch weight"""
+    """Raised when array or tensor shapes do not match expectations."""
+
 
 class SerializationError(NeuralNetError):
-    """Error quen save, download or auth json config and NPZ weight"""
+    """Raised when saving, loading, or validating JSON config or NPZ weights fails."""
+
 
 class DatasetError(NeuralNetError):
-    """Error when read, check or split data"""
+    """Raised when reading, validating, or splitting dataset files fails."""
