@@ -57,4 +57,22 @@ class AtomicFileWriter:
             self._tmp_path.unlink(missing_ok=True)
             raise
         return self._file
-    
+
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None, 
+    ) -> None:
+        if self._file is not None:
+            self._file.close()
+        if self._tmp_path is None:
+            return
+        if exc_type is None:
+            os.replace(self._tmp_path, self._target_path)
+        else:
+            self._tmp_path.unlink(missing_ok=True)
+
+class JsonSerializableMixin:
+    pass
+
