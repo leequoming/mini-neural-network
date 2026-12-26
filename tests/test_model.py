@@ -32,5 +32,5 @@ def test_fit_without_compile():
     X = np.array([[2.8, 7.3], [0.9, 1.0]])
     y = np.array([[4.3, 6.7], [6.3, 3.6]])
     model = Sequential()
-    with pytest.raises(NeuralNetError):
+    with pytest.raises(RuntimeError):
         model.fit(X, y)
