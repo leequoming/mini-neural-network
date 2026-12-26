@@ -1,8 +1,9 @@
 import numpy as np
-from mini_nn.optimizers import SGD, Adam
+
+from mini_nn.optimizer import SGD, Adam
 
 
-def test_sgd_step():
+def test_sgd_step() -> None:
     W = np.array([1.0, 2.0])
     W_grad = np.array([0.5, 1.0])
     optimizer = SGD(lr=0.1)
@@ -10,22 +11,24 @@ def test_sgd_step():
     expected = np.array([0.95, 1.9])
     np.testing.assert_allclose(W, expected)
 
-def test_adam_first_step():
+
+def test_adam_first_step() -> None:
     W = np.array([1.0, 2.0])
     W_grad = np.array([0.5, 1.0])
-    optimizer = Adam(lr = 0.001, beta1 = 0.9, beta2 = 0.999, eps = 1e-8)
+    optimizer = Adam(lr=0.001, beta1=0.9, beta2=0.999, eps=1e-8)
     optimizer.step([(W, W_grad)])
     expected = np.array([0.999, 1.999])
     np.testing.assert_allclose(W, expected, atol=1e-8, rtol=0)
     assert optimizer.t == 1
 
-def test_adam_multiple_steps():
+
+def test_adam_multiple_steps() -> None:
     W = np.array([1.0, 2.0])
     dW = np.array([0.5, 1.0])
     lr = 0.001
     eps = 1e-8
     N = 100
-    optimizer = Adam(lr = 0.001, beta1 = 0.9, beta2 = 0.999, eps = 1e-8)
+    optimizer = Adam(lr=0.001, beta1=0.9, beta2=0.999, eps=1e-8)
     W_initial = W.copy()
     for _ in range(N):
         optimizer.step([(W, dW)])
@@ -33,7 +36,8 @@ def test_adam_multiple_steps():
     np.testing.assert_allclose(W, expected)
     assert optimizer.t == N
 
-def test_sgd_multiple_parameters():
+
+def test_sgd_multiple_parameters() -> None:
     N = 10
     W = np.array([1.0, 2.0])
     dW = np.array([0.5, 1.0])
@@ -47,7 +51,8 @@ def test_sgd_multiple_parameters():
     np.testing.assert_allclose(W, expected_W)
     np.testing.assert_allclose(b, expected_b)
 
-def test_adam_changing_gradients():
+
+def test_adam_changing_gradients() -> None:
     N = 10
     W = np.array([1.0])
     dW1 = np.array([1.0])
