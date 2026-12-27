@@ -5,14 +5,14 @@
 ## 1. Thông tin chung
 
 - **Tên đề tài:** Xây dựng thư viện mạng nơ-ron gọn nhẹ (_Mini Neural Network_) bằng Python hướng đối tượng và NumPy
-- **Mã nhóm:** `Nhom[XX]`
+- **Mã nhóm:** `Nhóm 06`
 - **Học phần / Lớp:** `CSC10003 - 25TNT2`
 - **Kho lưu trữ Git:** `https://github.com/leequoming/mini-neural-network` (tag Mốc 1: `moc1`, tag Mốc 2: `moc2`)
 
 | Vai trò | Họ và tên                          | MSSV          | Phạm vi phụ trách chính                                                                              | Trách nhiệm phối hợp                                                                        |
 | :------ | :--------------------------------- | :------------ | :--------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------ |
-| **TV1** | `[ĐIỀN họ tên đầy đủ — Ngọc Khoa]` | `[ĐIỀN MSSV]` | Lõi mạng: các tầng (Layer), hàm mất mát (Loss), tính gradient, tiền xử lý dữ liệu; thực nghiệm XOR   | Kiểm tra tính toán, bất biến lớp, cây kế thừa 2 cấp và lỗi đầu vào                          |
-| **TV2** | `[ĐIỀN họ tên đầy đủ — Thái Hà]`   | `[ĐIỀN MSSV]` | `Sequential`, `Optimizer`, vòng lặp huấn luyện, `Callback`, `History`, đánh giá; thực nghiệm Iris    | Tích hợp hệ thống; điều phối cấu trúc package, `ruff`, `mypy --strict`, `pytest` & coverage |
+| **TV1** | Nguyễn Đình Ngọc Khoa | 25122075 | Lõi mạng: các tầng (Layer), hàm mất mát (Loss), tính gradient, tiền xử lý dữ liệu; thực nghiệm XOR   | Kiểm tra tính toán, bất biến lớp, cây kế thừa 2 cấp và lỗi đầu vào                          |
+| **TV2** | Phan Thái Hà   | 25122066 | `Sequential`, `Optimizer`, vòng lặp huấn luyện, `Callback`, `History`, đánh giá; thực nghiệm Iris    | Tích hợp hệ thống; điều phối cấu trúc package, `ruff`, `mypy --strict`, `pytest` & coverage |
 | **TV3** | Lê Quang Minh                      | `25122052`    | `Tensor` / Autograd (`+`, `*`, `@`), lưu/tải trọng số NPZ & cấu hình JSON; thực nghiệm MNIST rút gọn | Quản lý dữ liệu mẫu ngoại tuyến, tổng hợp tài liệu UML do cả nhóm tự vẽ, đóng gói hồ sơ     |
 
 ---
