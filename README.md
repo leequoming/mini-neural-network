@@ -34,6 +34,8 @@ uv sync --python 3.12
 
 ```bash
 uv run mini-neural-network
+# hoặc
+uv run python -m mini_nn
 ```
 
 ## Chạy kiểm thử
