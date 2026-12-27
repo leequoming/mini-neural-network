@@ -176,9 +176,7 @@ class Sequential:
     def _validate_fit_params(self, epochs: int, batch_size: int) -> None:
         """Ensure epochs and batch_size are positive integers."""
         if (
-            isinstance(epochs, bool)
-            or isinstance(batch_size, bool)
-            or not isinstance(epochs, int)
+            not isinstance(epochs, int)
             or not isinstance(batch_size, int)
         ):
             raise TypeError("epochs and batch_size must be integers")
