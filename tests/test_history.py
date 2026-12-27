@@ -79,3 +79,19 @@ def test_history_repr() -> None:
     history.append(record2)
     history.append(record3)
     assert repr(history) == f"History({[record1, record2, record3]})"
+
+
+def test_history_best() -> None:
+    history = History()
+    with pytest.raises(ValueError):
+        history.best()
+
+    record1 = EpochResult(1, 0.80, 0.50, 0.90, 0.45)
+    record2 = EpochResult(2, 0.30, 0.85, 0.40, 0.80)
+    record3 = EpochResult(3, 0.45, 0.95, 0.50, 0.90)
+    history.append(record1)
+    history.append(record2)
+    history.append(record3)
+
+    assert history.best() == record2
+    assert history.best(key=lambda r: -r.accuracy) == record3

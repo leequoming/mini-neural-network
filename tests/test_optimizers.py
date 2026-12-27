@@ -1,4 +1,5 @@
 import numpy as np
+import pytest
 
 from mini_nn.optimizer import SGD, Adam
 
@@ -65,3 +66,20 @@ def test_adam_changing_gradients() -> None:
     expected_t = 2 * N
     np.testing.assert_allclose(W, expected_W)
     assert optimizer.t == expected_t
+
+
+@pytest.mark.parametrize("bad_lr", [0.0, -0.01, float("nan"), float("inf"), True])
+def test_invalid_lr(bad_lr: float) -> None:
+    with pytest.raises(ValueError):
+        SGD(lr=bad_lr)
+    with pytest.raises(ValueError):
+        Adam(lr=bad_lr)
+
+
+def test_invalid_adam_params() -> None:
+    with pytest.raises(ValueError):
+        Adam(beta1=1.0)
+    with pytest.raises(ValueError):
+        Adam(beta2=-0.1)
+    with pytest.raises(ValueError):
+        Adam(eps=0.0)

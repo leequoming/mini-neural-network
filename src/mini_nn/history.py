@@ -1,4 +1,4 @@
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 
 
@@ -47,3 +47,14 @@ class History:
     def clear(self) -> None:
         """Remove all recorded epoch results."""
         self.records.clear()
+
+    def best(
+        self,
+        key: Callable[[EpochResult], float] | None = None,
+    ) -> EpochResult:
+        """Return the epoch result with the smallest key value."""
+        if not self.records:
+            raise ValueError("History is empty")
+        if key is None:
+            return min(self.records, key=lambda record: record.loss)
+        return min(self.records, key=key)

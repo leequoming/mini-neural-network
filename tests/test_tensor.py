@@ -117,3 +117,21 @@ def test_invalid_inputs_and_shape_error() -> None:
 
     with pytest.raises(ShapeMismatchError):
         a.backward()
+
+
+def test_copy_and_constructors() -> None:
+    before = Tensor.created_count()
+    z = Tensor.zeros((2, 2), requires_grad=True)
+    o = Tensor.ones((2, 2))
+    f = Tensor.from_array([[1.0, 2.0]], requires_grad=True)
+    assert Tensor.created_count() >= before + 3
+    assert np.all(z.data == 0.0)
+    assert np.all(o.data == 1.0)
+
+    d = f.data
+    d[0, 0] = 999.0
+    assert f.data[0, 0] == pytest.approx(1.0)
+
+    g = f.grad
+    g[0, 0] = 999.0
+    assert f.grad[0, 0] == pytest.approx(0.0)

@@ -4,13 +4,15 @@ version = "0.1.0"
 description = "A small neural network framework using NumPy"
 readme = "README.md"
 authors = [
-    { name = "FriendlyKh", email = "nguyenokcd@gmail.com" }
+    { name = "Nguyễn Đình Ngọc Khoa" },
+    { name = "Phan Thái Hà" },
+    { name = "Lê Quang Minh" },
 ]
 requires-python = ">=3.12"
 dependencies = ["numpy>=1.26,<3"]
 
 [project.scripts]
-mini-neural-network = "mini_neural_network:main"
+mini-neural-network = "mini_nn.__main__:main"
 
 [build-system]
 requires = ["setuptools>=68"]
@@ -22,6 +24,7 @@ where = ["src"]
 [dependency-groups]
 dev = [
     "pytest>=8",
+    "pytest-cov>=6",
     "ruff>=0.9",
     "mypy>=1.13",
 ]
