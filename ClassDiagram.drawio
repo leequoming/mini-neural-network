@@ -1,6 +1,6 @@
 <mxfile host="app.diagrams.net" agent="Antigravity">
   <diagram id="mini-nn-class-diagram" name="Mini Neural Network - Class Diagram (Moc 1)">
-    <mxGraphModel dx="5722" dy="3122" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2520" pageHeight="1580" math="0" shadow="0">
+    <mxGraphModel dx="3853" dy="2958" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2520" pageHeight="1580" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -377,20 +377,8 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="serialization_mixin" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=54;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;whiteSpace=wrap;html=1;fontSize=15;fontFamily=Arial;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;" value="&amp;lt;&amp;lt;mixin (khung)&amp;gt;&amp;gt;&lt;br&gt;&lt;b&gt;JsonSerializableMixin&lt;/b&gt;" vertex="1">
-          <mxGeometry height="84" width="420" x="2489.10513460009" y="1009.6316431949" as="geometry" />
-        </mxCell>
-        <mxCell id="serialization_mixin_methods" parent="serialization_mixin" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=9;spacingTop=5;overflow=hidden;whiteSpace=wrap;html=1;fontSize=13;fontFamily=Arial;strokeColor=#d6b656;strokeWidth=1;shape=rectangle;" value="(chưa c&amp;#243; phương thức)" vertex="1">
-          <mxGeometry height="30" width="420" y="54" as="geometry" />
-        </mxCell>
-        <mxCell id="atomic_file_writer" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=54;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;whiteSpace=wrap;html=1;fontSize=15;fontFamily=Arial;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;" value="&amp;lt;&amp;lt;context manager&amp;gt;&amp;gt;&lt;br&gt;&lt;b&gt;AtomicFileWriter&lt;/b&gt;" vertex="1">
-          <mxGeometry height="269" width="420" x="2489.10513460009" y="1139.6316431949" as="geometry" />
-        </mxCell>
-        <mxCell id="atomic_file_writer_attrs" parent="atomic_file_writer" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=9;spacingTop=5;overflow=hidden;whiteSpace=wrap;html=1;fontSize=13;fontFamily=Arial;" value="- _target_path: Path&lt;br&gt;- _mode: Literal[&amp;quot;w&amp;quot;, &amp;quot;wb&amp;quot;]&lt;br&gt;- _encoding: str | None&lt;br&gt;- _tmp_path: Path | None&lt;br&gt;- _file: IO[Any] | None" vertex="1">
-          <mxGeometry height="105" width="420" y="54" as="geometry" />
-        </mxCell>
-        <mxCell id="atomic_file_writer_methods" parent="atomic_file_writer" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=9;spacingTop=5;overflow=hidden;whiteSpace=wrap;html=1;fontSize=13;fontFamily=Arial;strokeColor=#d6b656;strokeWidth=1;shape=rectangle;" value="+ __init__(target_path: Path,&lt;br&gt;    mode: Literal[&amp;quot;w&amp;quot;, &amp;quot;wb&amp;quot;] = &amp;quot;w&amp;quot;,&lt;br&gt;    encoding: str | None = &amp;quot;utf-8&amp;quot;): None&lt;br&gt;+ __enter__(): IO[Any]&lt;br&gt;+ __exit__(exc_type, exc_val, exc_tb): None" vertex="1">
-          <mxGeometry height="110" width="420" y="159" as="geometry" />
+        <mxCell id="2_gtQi8wudimx98jrwCq-192" parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=16;spacingTop=12;fillColor=#f5f5f5;strokeColor=#666666;fontSize=14;" value="&lt;b style=&#39;font-size:16px;&#39;&gt;CHÚ THÍCH (LEGEND)&lt;/b&gt;&lt;br&gt;&lt;br&gt;Xanh dương: TV1 — layers.py, losses.py   |   Tím: LayerProtocol   |   Xanh lá: TV2 — model.py, optimizer.py, history.py&lt;br&gt;Vàng: TV3 — tensor.py   |   Đỏ: cây ngoại lệ chung — errors.py&lt;br&gt;Generalization: kế thừa (tam giác rỗng) • Realization: hiện thực Protocol (nét đứt, tam giác rỗng)&lt;br&gt;Aggregation: Sequential chứa layer (kim cương rỗng) • Composition: History quản lý EpochResult (kim cương đặc, sở hữu logic)&lt;br&gt;Association: optimizer, loss và DAG _prev (mũi tên liền) • Dependency: tạo, sử dụng và ném ngoại lệ (mũi tên nét đứt)&lt;br&gt;Array = FloatArray = NDArray[np.float64]; Parameter = tuple[Array, Array]; LayerProtocol được hiện thực theo cấu trúc, không cần kế thừa trực tiếp.&lt;br&gt;Callback / EarlyStopping, Softmax, Dropout, CrossEntropy và lưu/tải chưa nằm trong mã nguồn Mốc 1 hiện tại." vertex="1">
+          <mxGeometry height="260" width="3000" x="549.1051346000868" y="2204.6316431949012" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
