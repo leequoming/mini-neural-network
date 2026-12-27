@@ -4,14 +4,19 @@
 
 from __future__ import annotations
 
+import json 
 import os
 import tempfile
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass
 from pathlib import Path
 from types import TracebackType
-from typing import IO, Any, Literal, overload
+from typing import IO, Any, ClassVar, Literal, Protocol, Self, overload
 
 import numpy as np
 from numpy.typing import NDArray
+
+from mini_nn.errors import SerializationError, ShapeMismatchError
 
 FloatArray = NDArray[np.float64]
 ParamValue = int | float | str | bool
