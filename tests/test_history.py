@@ -1,6 +1,6 @@
 import pytest
 
-from mini_nn.history import History, EpochResult
+from mini_nn.history import EpochResult, History
 
 
 def test_history_append_and_access() -> None:

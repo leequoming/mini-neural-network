@@ -1,6 +1,7 @@
 from collections.abc import Iterator
 from dataclasses import dataclass
 
+
 @dataclass(frozen=True)
 class EpochResult:
     """Store training and validation metrics for one epoch."""
@@ -32,7 +33,7 @@ class History:
         return iter(self.records)
 
     def __contains__(self, find: object) -> bool:
-        """Return an iterator over recorded epoch results."""
+        """Check whether an epoch result is present in the history."""
         return find in self.records
 
     def __getitem__(self, key: int) -> EpochResult:
