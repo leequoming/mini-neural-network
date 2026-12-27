@@ -1,17 +1,17 @@
-Python 3.12 - Moc 1
+﻿Python 3.12 - Moc 1
 
 > ruff check .
 All checks passed!
 Exit code: 0
 
 > mypy --strict src
-Success: no issues found in 10 source files
+Success: no issues found in 11 source files
 Exit code: 0
 
 > pytest
 ============================= test session starts =============================
 platform win32 -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0
-rootdir: C:\Users\admin\OneDrive\Desktop\mini-neural-network-main (2)\mini-neural-network-main
+rootdir: C:\Users\admin\Documents\mini-nn-final-20261227-195127
 configfile: pyproject.toml
 testpaths: tests
 collected 37 items
@@ -23,5 +23,5 @@ tests\test_model.py .....                                                [ 67%]
 tests\test_optimizers.py .....                                           [ 81%]
 tests\test_tensor.py .......                                             [100%]
 
-============================= 37 passed in 0.90s ==============================
+============================= 37 passed in 0.41s ==============================
 Exit code: 0
