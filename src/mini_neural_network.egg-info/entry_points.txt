@@ -1,0 +1,2 @@
+[console_scripts]
+mini-neural-network = mini_nn.__main__:main
